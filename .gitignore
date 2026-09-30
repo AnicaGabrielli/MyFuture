@@ -53,3 +53,6 @@ test-output
 # Next.js
 .next
 out
+
+# Pesquisa (dados de respostas e relatórios, contêm contatos)
+pesquisa/
