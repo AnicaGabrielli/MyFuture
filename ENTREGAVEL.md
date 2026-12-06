@@ -17,12 +17,12 @@
 | Type check | verde |
 | Build | verde |
 | Test | verde |
-| Dependency check: npm audit | vermelho na PR #3; corrigido no branch `fix/vulnerabilidades-dependencias` |
+| Dependency check: npm audit | verde (estava vermelho; vulnerabilidades corrigidas, ver abaixo) |
 | Dependency check: dependency-review-action | vermelho |
 
-Os dois checks de dependência são o "5º verificador" opcional da atividade e estão vermelhos por motivos reais, não por erro de configuração:
+Os checks de dependência são o "5º verificador" opcional da atividade. O `npm audit` está verde; o `dependency-review-action` segue vermelho por limitação de plano, não por erro de configuração:
 
-- **npm audit:** na PR #3, `npm audit --audit-level=high` reportava 70 vulnerabilidades (1 baixa, 45 moderadas, 19 altas, 5 críticas). Foram corrigidas no branch `fix/vulnerabilidades-dependencias`: pacotes `nx` alinhados em 23.3.3, `next` em 16.5.0 (no `package.json` da raiz e no de `apps/web`), `npm audit fix` e `overrides` para `undici` (7.30.5) e `websocket-driver` (0.8.3), cujas correções só existiam em majors novos do `nx` e do `webpack-dev-server`. Resultado: `npm audit --audit-level=high` sai com código 0. Restam 40 vulnerabilidades **moderadas** (`glob`, `minimatch`, `uuid`), que só se resolvem com majors novos (`babel-jest`, `nx` 24, `webpack-dev-server` 6) e não bloqueiam o check.
+- **npm audit:** na PR #3, `npm audit --audit-level=high` reportava 70 vulnerabilidades (1 baixa, 45 moderadas, 19 altas, 5 críticas). Foram corrigidas na própria branch da PR #3: pacotes `nx` alinhados em 23.3.3, `next` em 16.5.0 (no `package.json` da raiz e no de `apps/web`), `npm audit fix` e `overrides` para `undici` (7.30.5), `websocket-driver` (0.8.3) e `chokidar` (4.0.3, para o `npm ci` aceitar o lock), cujas correções só existiam em majors novos do `nx` e do `webpack-dev-server`. O `build` passou a depender do `typecheck` das libs (`nx.json`), porque o `next` 16.5 exige o `dist` delas no build limpo do CI. Resultado: `npm audit --audit-level=high` sai com código 0. Restam 40 vulnerabilidades **moderadas** (`glob`, `minimatch`, `uuid`), que só se resolvem com majors novos (`babel-jest`, `nx` 24, `webpack-dev-server` 6) e não bloqueiam o check.
 - **dependency-review-action:** em repositório privado, essa action exige o GitHub Advanced Security, que não existe no plano gratuito.
 
 ## Branch protection: limitação de plano
