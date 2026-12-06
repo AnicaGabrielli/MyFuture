@@ -1,6 +1,6 @@
 import { Module, Provider } from '@nestjs/common';
 import { USER_REPOSITORY, type UserRepository } from '@myfuture/domain';
-import { CreateUserUseCase, ListUsersUseCase } from '@myfuture/application';
+import { CreateUserUseCase, GetUserByIdUseCase, ListUsersUseCase } from '@myfuture/application';
 import { InMemoryUserRepository } from '@myfuture/infrastructure';
 import { UsersController } from './users.controller';
 
@@ -27,8 +27,19 @@ const listUsersUseCaseProvider: Provider = {
   inject: [USER_REPOSITORY],
 };
 
+const getUserByIdUseCaseProvider: Provider = {
+  provide: GetUserByIdUseCase,
+  useFactory: (repository: UserRepository) => new GetUserByIdUseCase(repository),
+  inject: [USER_REPOSITORY],
+};
+
 @Module({
   controllers: [UsersController],
-  providers: [userRepositoryProvider, createUserUseCaseProvider, listUsersUseCaseProvider],
+  providers: [
+    userRepositoryProvider,
+    createUserUseCaseProvider,
+    listUsersUseCaseProvider,
+    getUserByIdUseCaseProvider,
+  ],
 })
 export class UsersModule {}

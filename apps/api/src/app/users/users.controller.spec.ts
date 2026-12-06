@@ -1,11 +1,16 @@
-import { CreateUserUseCase, ListUsersUseCase } from '@myfuture/application';
+import { NotFoundException } from '@nestjs/common';
+import { CreateUserUseCase, GetUserByIdUseCase, ListUsersUseCase } from '@myfuture/application';
 import { InMemoryUserRepository } from '@myfuture/infrastructure';
 import { UsersController } from './users.controller';
 
 describe('UsersController', () => {
   function setup() {
     const repository = new InMemoryUserRepository();
-    return new UsersController(new CreateUserUseCase(repository), new ListUsersUseCase(repository));
+    return new UsersController(
+      new CreateUserUseCase(repository),
+      new ListUsersUseCase(repository),
+      new GetUserByIdUseCase(repository),
+    );
   }
 
   it('cria um usuário e o retorna como DTO', async () => {
@@ -24,5 +29,20 @@ describe('UsersController', () => {
     const result = await controller.list();
 
     expect(result).toHaveLength(1);
+  });
+
+  it('busca um usuário pelo id', async () => {
+    const controller = setup();
+    const created = await controller.create({ name: 'Ana', email: 'ana@exemplo.com' });
+
+    const result = await controller.getById(created.id);
+
+    expect(result).toEqual(created);
+  });
+
+  it('lança NotFoundException quando o id não existe', async () => {
+    const controller = setup();
+
+    await expect(controller.getById('inexistente')).rejects.toBeInstanceOf(NotFoundException);
   });
 });
