@@ -43,6 +43,9 @@ describe('UsersController', () => {
   it('lança NotFoundException quando o id não existe', async () => {
     const controller = setup();
 
-    await expect(controller.getById('inexistente')).rejects.toBeInstanceOf(NotFoundException);
+    const resultado = controller.getById('inexistente');
+
+    await expect(resultado).rejects.toBeInstanceOf(NotFoundException);
+    await expect(resultado).rejects.toThrow('Usuário "inexistente" não encontrado.');
   });
 });
