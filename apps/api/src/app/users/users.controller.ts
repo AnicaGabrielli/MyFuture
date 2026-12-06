@@ -1,6 +1,15 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  NotFoundException,
+  Param,
+  Post,
+} from '@nestjs/common';
 import type { CreateUserDto, UserDto } from '@myfuture/types';
-import { CreateUserUseCase, ListUsersUseCase } from '@myfuture/application';
+import { CreateUserUseCase, GetUserByIdUseCase, ListUsersUseCase } from '@myfuture/application';
 import type { User } from '@myfuture/domain';
 
 function toDto(user: User): UserDto {
@@ -23,6 +32,7 @@ export class UsersController {
   constructor(
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly listUsersUseCase: ListUsersUseCase,
+    private readonly getUserByIdUseCase: GetUserByIdUseCase,
   ) {}
 
   @Post()
@@ -36,5 +46,14 @@ export class UsersController {
   async list(): Promise<UserDto[]> {
     const users = await this.listUsersUseCase.execute();
     return users.map(toDto);
+  }
+
+  @Get(':id')
+  async getById(@Param('id') id: string): Promise<UserDto> {
+    const user = await this.getUserByIdUseCase.execute(id);
+    if (!user) {
+      throw new NotFoundException(`Usuário "${id}" não encontrado.`);
+    }
+    return toDto(user);
   }
 }
